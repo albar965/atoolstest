@@ -45,6 +45,7 @@ private slots:
   void testFilePos();
   void testElevation_data();
   void testElevation();
+  void testElevationGridRandom();
   void testElevationLine_data();
   void testElevationLine();
 

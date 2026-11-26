@@ -55,13 +55,13 @@ void DtmTest::cleanupTestCase()
 
 void DtmTest::testOpen()
 {
-  for(const QString& path : TEST_DATA)
+  for(const QString& path : std::as_const(TEST_DATA))
   {
     QFileInfo fi(path);
     if(fi.exists() && fi.isDir())
     {
       globeDataPath = path;
-      qInfo() << "Using GLOBE data at" << globeDataPath;
+      // qInfo() << "Using GLOBE data at" << globeDataPath;
       break;
     }
   }
@@ -69,7 +69,7 @@ void DtmTest::testOpen()
 
   GlobeReader reader(globeDataPath);
 
-  QCOMPARE(reader.openFiles(), true);
+  QCOMPARE(reader.collectFileNames(), true);
 }
 
 void DtmTest::testElevation_data()
@@ -83,10 +83,38 @@ void DtmTest::testElevation_data()
   QTest::newRow("Mount Everest") << Pos(86.925278, 27.988056) << 8752.f;
 }
 
+void DtmTest::testElevationGridRandom()
+{
+  if(globeDataPath.isEmpty())
+    testOpen();
+
+  GlobeReader reader(globeDataPath);
+  reader.collectFileNames();
+  reader.setCacheMaxBytes(1'900'000'000);
+
+  atools::geo::LineString positions;
+
+  for(int lonx = -170; lonx <= 170; lonx++)
+  {
+    for(int laty = -80; laty <= 80; laty++)
+      positions.append(atools::geo::Pos(static_cast<float>(lonx), static_cast<float>(laty)));
+  }
+
+  std::random_device rd;
+  std::mt19937 g(rd());
+  std::shuffle(positions.begin(), positions.end(), g);
+
+  for(const atools::geo::Pos& pos : positions)
+    QVERIFY(reader.getElevation(pos) != atools::fs::common::ELEVATION_INVALID);
+}
+
 void DtmTest::testElevation()
 {
+  if(globeDataPath.isEmpty())
+    testOpen();
+
   GlobeReader reader(globeDataPath);
-  reader.openFiles();
+  reader.collectFileNames();
 
   QFETCH(Pos, pos);
   QFETCH(float, elevation);
@@ -112,8 +140,11 @@ void DtmTest::testElevationLine_data()
 
 void DtmTest::testElevationLine()
 {
+  if(globeDataPath.isEmpty())
+    testOpen();
+
   GlobeReader reader(globeDataPath);
-  reader.openFiles();
+  reader.collectFileNames();
   LineString elevations;
 
   QFETCH(LineString, line);
@@ -127,7 +158,7 @@ void DtmTest::testElevationLine()
 
   qDebug() << "Num points" << elevations.size();
   float min = std::numeric_limits<float>::max(), max = std::numeric_limits<float>::min();
-  for(const Pos& p : elevations)
+  for(const Pos& p : std::as_const(elevations))
   {
     if(p.getAltitude() < min)
       min = p.getAltitude();
@@ -169,8 +200,11 @@ void DtmTest::testFilePos_data()
 
 void DtmTest::testFilePos()
 {
+  if(globeDataPath.isEmpty())
+    testOpen();
+
   GlobeReader reader(globeDataPath);
-  reader.openFiles();
+  reader.collectFileNames();
 
   int fileIndexResult;
 
