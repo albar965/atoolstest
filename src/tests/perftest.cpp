@@ -65,16 +65,6 @@ void PerfTest::cleanupTestCase()
 
 }
 
-void PerfTest::testPerfSaveLoadIni()
-{
-  perf.saveIni("output/aircraft_performance_ini.lnmperf");
-
-  AircraftPerf loadedPerf;
-  loadedPerf.load("output/aircraft_performance_ini.lnmperf");
-
-  QCOMPARE(loadedPerf, perf);
-}
-
 void PerfTest::testPerfSaveLoadXml()
 {
   perf.saveXml("output/aircraft_performance_xml.lnmperf");

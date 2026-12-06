@@ -49,7 +49,7 @@
 # =============================================================================
 
 # Define program version here VERSION_NUMBER_TODO
-VERSION_NUMBER=4.2.4.beta
+VERSION_NUMBER=4.2.5
 
 QT += sql xml core widgets testlib network
 QT -= gui
