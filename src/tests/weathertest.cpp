@@ -515,6 +515,13 @@ void WeatherTest::testMetarInterpolated()
   QCOMPARE(index.numStationMetars(), 4);
   atools::fs::weather::Metar metar;
 
+  metar = index.getMetar(QString(), atools::geo::Pos(0.f, 0.f));
+  qDebug() << Q_FUNC_INFO << Qt::endl << "===================" << Qt::endl << metar << Qt::endl << "============";
+  validateMetar(metar,
+                QString(), QString(),
+                "XX1N 291230Z 00010KT 1000 -RA OVC010 10/10 Q1000", "LIFR",
+                "XXXX 291530Z 00000KT 2500 RA OVC025 25/25 Q1150", "IFR");
+
   metar = index.getMetar(QString(), AIRPORT_COORDS_INTERPOLATE.value("XX1N"));
   qDebug() << Q_FUNC_INFO << Qt::endl << "===================" << Qt::endl << metar << Qt::endl << "============";
   validateMetar(metar,
@@ -529,12 +536,6 @@ void WeatherTest::testMetarInterpolated()
                 QString(), QString(),
                 QString(), QString());
 
-  metar = index.getMetar(QString(), atools::geo::Pos(0.f, 0.f));
-  qDebug() << Q_FUNC_INFO << Qt::endl << "===================" << Qt::endl << metar << Qt::endl << "============";
-  validateMetar(metar,
-                QString(), QString(),
-                "XX1N 291230Z 00010KT 1000 -RA OVC010 10/10 Q1000", "LIFR",
-                "XXXX 291530Z 00000KT 2500 RA 25/25 Q1150", "IFR");
 
   // XX1N 291230Z 00010KT 1000 RA OVC010 10/10 Q1100
   // XX1E 291330Z 00010KT 1000 RA OVC010 10/10 Q1100
@@ -567,7 +568,7 @@ void WeatherTest::testMetarInterpolated()
   validateMetar(metar,
                 QString(), QString(),
                 "XX1N 291230Z 00010KT 1000 RA OVC010 10/10 Q1100", "LIFR",
-                "XXXX 291530Z 00003KT 1300 RA 13/13 Q1133", "LIFR");
+                "XXXX 291530Z 00003KT 1300 RA OVC013 13/13 Q1133", "LIFR");
   // XX1N 291230Z 00020KT 6000 RA OVC100 10/10 Q1100
   // XX2N 291230Z 18020KT 8000 +RA OVC120 20/20 Q1200
   QCOMPARE(index.read("testdata/METAR2.txt", false), 2);
@@ -580,7 +581,7 @@ void WeatherTest::testMetarInterpolated()
   validateMetar(metar,
                 QString(), QString(),
                 "XX1N 291230Z 00020KT 6000 RA OVC100 10/10 Q1100", "MVFR",
-                "XXXX 291230Z 00007KT 6000 RA 13/13 Q1133", "MVFR");
+                "XXXX 291230Z 00007KT 6000 RA OVC107 13/13 Q1133", "MVFR");
 }
 
 void WeatherTest::validateMetar(const atools::fs::weather::Metar& m,
