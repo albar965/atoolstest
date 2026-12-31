@@ -53,6 +53,8 @@ private slots:
   void testRouteNeighbors_data();
   void testRouteNeighbors();
 
+  void testRouteOneWayEnd();
+
   void testRouteNetworkRadio();
   void testRouteNetworkAirway();
   void testRouteNetworkTrack();

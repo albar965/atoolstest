@@ -1524,6 +1524,65 @@ void GeoTest::testRectRadius()
   QCOMPARE(rect.crossesAntiMeridian(), antimeridian);
 }
 
+void GeoTest::testRectRadiusAntiMeridian_data()
+{
+  QTest::addColumn<Pos>("center");
+  QTest::addColumn<float>("radius");
+  QTest::addColumn<Pos>("pos");
+  QTest::addColumn<bool>("contains");
+  QTest::addColumn<int>("numSplit");
+
+  // Fiji and Samoa - both sides of the anti-meridian
+  QTest::newRow("east to west side") << Pos(179.9f, -16.f) << 100.f << Pos(-179.9f, -16.f) << true << 2;
+  QTest::newRow("west to east side") << Pos(-179.9f, -16.f) << 100.f << Pos(179.9f, -16.f) << true << 2;
+  QTest::newRow("same side east") << Pos(179.9f, -16.f) << 100.f << Pos(179.f, -16.f) << true << 2;
+  QTest::newRow("same side west") << Pos(-179.9f, -16.f) << 100.f << Pos(-179.f, -16.f) << true << 2;
+  QTest::newRow("too far east") << Pos(179.9f, -16.f) << 100.f << Pos(-170.f, -16.f) << false << 2;
+  QTest::newRow("too far west") << Pos(-179.9f, -16.f) << 100.f << Pos(170.f, -16.f) << false << 2;
+  QTest::newRow("other side of globe") << Pos(179.9f, -16.f) << 100.f << Pos(0.f, -16.f) << false << 2;
+
+  // Center exactly at the anti-meridian
+  QTest::newRow("180 to west") << Pos(180.f, 0.f) << 100.f << Pos(-179.f, 0.f) << true << 2;
+  QTest::newRow("180 to east") << Pos(180.f, 0.f) << 100.f << Pos(179.f, 0.f) << true << 2;
+  QTest::newRow("-180 to west") << Pos(-180.f, 0.f) << 100.f << Pos(-179.f, 0.f) << true << 2;
+  QTest::newRow("-180 to east") << Pos(-180.f, 0.f) << 100.f << Pos(179.f, 0.f) << true << 2;
+  QTest::newRow("180 to 180") << Pos(180.f, 0.f) << 100.f << Pos(180.f, 0.f) << true << 2;
+  QTest::newRow("180 to -180") << Pos(180.f, 0.f) << 100.f << Pos(-180.f, 0.f) << true << 2;
+  QTest::newRow("-180 to 180") << Pos(-180.f, 0.f) << 100.f << Pos(180.f, 0.f) << true << 2;
+  QTest::newRow("180 to 0") << Pos(180.f, 0.f) << 100.f << Pos(0.f, 0.f) << false << 2;
+
+  // Large rectangles
+  QTest::newRow("5000 NM") << Pos(170.f, 0.f) << 5000.f << Pos(-110.f, 0.f) << true << 2;
+  QTest::newRow("5000 NM not") << Pos(170.f, 0.f) << 5000.f << Pos(0.f, 0.f) << false << 2;
+  QTest::newRow("Whole globe") << Pos(170.f, 80.f) << 5000.f << Pos(-10.f, 0.f) << true << 0; // Do not test number
+
+  // Not touching
+  QTest::newRow("Europe") << Pos(8.5f, 50.f) << 100.f << Pos(9.f, 50.f) << true << 1;
+  QTest::newRow("Europe not") << Pos(8.5f, 50.f) << 100.f << Pos(-179.f, 50.f) << false << 1;
+}
+
+void GeoTest::testRectRadiusAntiMeridian()
+{
+  QFETCH(Pos, center);
+  QFETCH(float, radius);
+  QFETCH(Pos, pos);
+  QFETCH(bool, contains);
+  QFETCH(int, numSplit);
+
+  Rect rect(center, atools::geo::nmToMeter(radius), true /* fast */);
+  QCOMPARE(rect.contains(pos), contains);
+
+  const QList<Rect> rects = rect.splitAtAntiMeridian();
+  if(numSplit > 0)
+    QCOMPARE(rects.size(), numSplit);
+  for(const Rect& r : rects)
+  {
+    QVERIFY(r.getWest() >= -180.f && r.getWest() <= 180.f);
+    QVERIFY(r.getEast() >= -180.f && r.getEast() <= 180.f);
+    QVERIFY(r.getWest() <= r.getEast());
+  }
+}
+
 void GeoTest::testPolyOrient_data()
 {
   QTest::addColumn<QPolygonF>("polygon");

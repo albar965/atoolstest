@@ -56,6 +56,9 @@ private slots:
   void testRectRadius_data();
   void testRectRadius();
 
+  void testRectRadiusAntiMeridian_data();
+  void testRectRadiusAntiMeridian();
+
   void testRectExtend_data();
   void testRectExtend();
 

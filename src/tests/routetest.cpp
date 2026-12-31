@@ -530,6 +530,36 @@ void RouteTest::testRouteNeighbors()
   }
 }
 
+void RouteTest::testRouteOneWayEnd()
+{
+  // Last waypoint of one-way airways and tracks has no outgoing edges but has to be found as a neighbor
+  for(int network : {NET_AIRWAY, NET_TRACK, NET_AIRWAY_TRACK})
+  {
+    RouteNetwork *net = networks.value(network);
+    int numEnds = 0, numFound = 0;
+    for(const Node& node : net->getNodes())
+    {
+      for(const Edge& edge : node.edges)
+      {
+        const Node& end = net->getNode(edge.toIndex);
+        if(!end.edges.isEmpty())
+          continue;
+
+        numEnds++;
+        net->setParameters(node.pos, end.pos, 0, edge.isTrack() ? MODE_AIRWAY_TRACK : edge.isJetAirway() ? MODE_JET : MODE_VICTOR);
+
+        Result result;
+        net->getNeighbours(result, node);
+        if(result.nodes.contains(end.index))
+          numFound++;
+      }
+    }
+    qDebug() << Q_FUNC_INFO << "network" << network << "ends" << numEnds << "found" << numFound;
+    QVERIFY(numEnds > 0);
+    QCOMPARE(numFound, numEnds);
+  }
+}
+
 void RouteTest::printNearestResult(RouteNetwork *net,
                                    const Pos& origin, const Pos& dest,
                                    const Result& result)
