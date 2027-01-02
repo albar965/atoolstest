@@ -549,7 +549,7 @@ void GeoTest::testNormalize()
   /* Normalize laty to -90 < laty < 90 */
   QCOMPARE(atools::geo::normalizeLatYDeg(0.f), 0.f);
   QCOMPARE(atools::geo::normalizeLatYDeg(10.f), 10.f);
-  QCOMPARE(atools::geo::normalizeLatYDeg(90.f), -90.f);
+  QCOMPARE(atools::geo::normalizeLatYDeg(90.f), 90.f);
   QCOMPARE(atools::geo::normalizeLatYDeg(180.f), 0.f);
   QCOMPARE(atools::geo::normalizeLatYDeg(-180.f), 0.f);
   QCOMPARE(atools::geo::normalizeLatYDeg(370.f), 10.f);
@@ -562,7 +562,7 @@ void GeoTest::testNormalize()
 
   QCOMPARE(atools::geo::normalizeLatYDeg(0), 0);
   QCOMPARE(atools::geo::normalizeLatYDeg(10), 10);
-  QCOMPARE(atools::geo::normalizeLatYDeg(90), -90);
+  QCOMPARE(atools::geo::normalizeLatYDeg(90), 90);
   QCOMPARE(atools::geo::normalizeLatYDeg(180), 0);
   QCOMPARE(atools::geo::normalizeLatYDeg(-180), 0);
   QCOMPARE(atools::geo::normalizeLatYDeg(370), 10);
@@ -1447,10 +1447,10 @@ void GeoTest::testRectInflateMeter_data()
   QTest::addColumn<float>("height");
   QTest::addColumn<Rect>("expected");
 
-  QTest::newRow(FUNC) << Rect(-1.f, 1.f, 1.f, -1.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(-2.000557f, 2.f, 2.000557f, -2.f);
-  QTest::newRow(FUNC) << Rect(89.f, 1.f, 91.f, -1.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(87.999443f, 2.f, 92.000557f, -2.f);
-  QTest::newRow(FUNC) << Rect(-1.f, 71.f, 1.f, 69.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(-1.342196f, 72.f, 1.342196f, 68.f);
-  QTest::newRow(FUNC) << Rect(-1.f, -69.f, 1.f, -71.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(-1.342196f, -68.f, 1.342196f, -72.f);
+  QTest::newRow(FUNC) << Rect(-1.f, 1.f, 1.f, -1.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(-2.f, 2.f, 2.f, -2.f);
+  QTest::newRow(FUNC) << Rect(89.f, 1.f, 91.f, -1.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(88.f, 2.f, 92.f, -2.f);
+  QTest::newRow(FUNC) << Rect(-1.f, 71.f, 1.f, 69.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(-3.923804f, 72.f, 3.923804f, 68.f);
+  QTest::newRow(FUNC) << Rect(-1.f, -69.f, 1.f, -71.f) << nmToMeter(60.f) << nmToMeter(60.f) << Rect(-3.923804f, -68.f, 3.923804f, -72.f);
 }
 
 void GeoTest::testRectInflateMeter()

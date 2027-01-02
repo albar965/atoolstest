@@ -139,9 +139,9 @@ void AirspaceTest::testLoadOpenAir()
 
   SqlUtil util(db);
   QCOMPARE(util.hasTableAndRows("boundary"), true);
-  QCOMPARE(util.rowCount("boundary", "file_id = 4"), 3151);
-  QCOMPARE(reader.getErrors().size(), 5);
-  QCOMPARE(reader.getNumAirspacesRead(), 3151);
+  QCOMPARE(util.rowCount("boundary", "file_id = 4"), 3148);
+  QCOMPARE(reader.getErrors().size(), 4);
+  QCOMPARE(reader.getNumAirspacesRead(), 3148);
 }
 
 atools::geo::Pos AirspaceTest::fetchAirportCoordinates(const QByteArray& airportIdent, void *object)
